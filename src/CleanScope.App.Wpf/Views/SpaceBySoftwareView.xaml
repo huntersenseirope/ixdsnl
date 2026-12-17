@@ -1,0 +1,91 @@
+<UserControl x:Class="CleanScope.App.Wpf.Views.SpaceBySoftwareView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:CleanScope.App.Wpf.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             d:DataContext="{d:DesignInstance vm:SpaceBySoftwareViewModel}"
+             mc:Ignorable="d" d:DesignWidth="860">
+    <Border Style="{StaticResource Cards}">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="按软件占用" Style="{StaticResource H2}"/>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Sub}"/>
+                <TextBlock Text="（展开任一软件查看其名下文件；点击文件查看详情与清理建议）"
+                           Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Groups}"
+                              VirtualizingPanel.IsVirtualizing="True"
+                              VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Expander Margin="0,0,0,6" Style="{StaticResource CardExpander}">
+                                <Expander.Header>
+                                    <Grid Margin="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource Ink}"/>
+                                            <Border Background="{DynamicResource CleanSoft}" CornerRadius="4" Padding="8,1" Margin="10,0,0,0"
+                                                    Visibility="{Binding HasCleanable, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Foreground="{DynamicResource Clean}" FontSize="12">
+                                                    <Run Text="可清理 "/><Run Text="{Binding CleanableText, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </Border>
+                                        </StackPanel>
+                                        <!-- 问题3: 按软件「专清」—— 一键把本软件名下全部可放心清理(A/B)项移入回收站, 免去逐个打开。
+                                             与「目录浏览」分工: 此处按软件粗粒度一键清安全项; 细粒度/高风险逐项仍在目录浏览。 -->
+                                        <Button Grid.Column="1" Style="{StaticResource Ghost}" Padding="11,4" Margin="12,0,2,0"
+                                                FontSize="12.5" VerticalAlignment="Center"
+                                                Command="{Binding DataContext.CleanGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding HasCleanable, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="{StaticResource IconTrash}" Style="{StaticResource IconStroke}" Stroke="{DynamicResource Accent}"
+                                                      Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock VerticalAlignment="Center">
+                                                    <Run Text="清理可清项 "/><Run Text="{Binding CleanableText, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+
+                                <ItemsControl ItemsSource="{Binding Items}" Margin="16,6,0,6">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Command="{Binding DataContext.OpenDetailCommand,
+                                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource RowButton}" Padding="4,3">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="92"/>
+                                                        <ColumnDefinition Width="92"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.Column="0" Background="{Binding Bucket, Converter={StaticResource BucketToBrush}}"
+                                                            CornerRadius="4" Padding="6,1" HorizontalAlignment="Left">
+                                                        <TextBlock Text="{Binding BucketLabel}" Foreground="#222" FontSize="12"/>
+                                                    </Border>
+                                                    <TextBlock Grid.Column="1" Text="{Binding SizeText}" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding Path}" TextTrimming="CharacterEllipsis"
+                                                               ToolTip="{Binding Path}" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>
